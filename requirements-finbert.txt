@@ -1,0 +1,4 @@
+# Optional: FinBERT sentiment. CPU-only torch keeps the download small:
+#   pip install -r requirements-finbert.txt --extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+transformers>=4.40

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finintel"
+version = "0.1.0"
+description = "Financial Intelligence Engine: news and market data, sentiment, anomaly detection and explained market insights."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Haitam El-Harraq" }]
+dependencies = [
+  "pandas>=2.2", "numpy>=1.26", "scikit-learn>=1.4", "requests>=2.31", "feedparser>=6.0",
+  "yfinance>=0.2.54", "vaderSentiment>=3.3.2", "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dashboard = ["streamlit>=1.40", "plotly>=5.20"]
+finbert = ["torch>=2.2", "transformers>=4.40"]
+dev = ["pytest>=8.0", "streamlit>=1.40", "plotly>=5.20"]
+
+[project.scripts]
+finintel = "finintel.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["finintel*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,127 @@
+{
+  "price": [
+    {
+      "method": "naive 3-sigma on raw returns",
+      "tp": 401,
+      "fp": 55,
+      "fn": 159,
+      "precision": 0.8793859649122807,
+      "recall": 0.7160714285714286,
+      "f1": 0.7893700787401575,
+      "recall_event": 0.985,
+      "recall_market": 0.04375
+    },
+    {
+      "method": "robust z-score",
+      "tp": 525,
+      "fp": 382,
+      "fn": 35,
+      "precision": 0.5788313120176406,
+      "recall": 0.9375,
+      "f1": 0.7157464212678936,
+      "recall_event": 1.0,
+      "recall_market": 0.78125
+    },
+    {
+      "method": "isolation forest",
+      "tp": 444,
+      "fp": 110,
+      "fn": 116,
+      "precision": 0.8014440433212996,
+      "recall": 0.7928571428571428,
+      "f1": 0.7971274685816876,
+      "recall_event": 0.99,
+      "recall_market": 0.3
+    },
+    {
+      "method": "z-score OR forest",
+      "tp": 526,
+      "fp": 400,
+      "fn": 34,
+      "precision": 0.5680345572354212,
+      "recall": 0.9392857142857143,
+      "f1": 0.7079407806191118,
+      "recall_event": 1.0,
+      "recall_market": 0.7875
+    },
+    {
+      "method": "z-score AND forest",
+      "tp": 443,
+      "fp": 92,
+      "fn": 117,
+      "precision": 0.8280373831775701,
+      "recall": 0.7910714285714285,
+      "f1": 0.8091324200913242,
+      "recall_event": 0.99,
+      "recall_market": 0.29375
+    }
+  ],
+  "news": [
+    {
+      "method": "news burst / tone shift",
+      "tp": 142,
+      "fp": 95,
+      "fn": 18,
+      "precision": 0.5991561181434599,
+      "recall": 0.8875,
+      "f1": 0.7153652392947103
+    }
+  ],
+  "zscore_sweep": [
+    {
+      "threshold": 3.0,
+      "tp": 539,
+      "fp": 679,
+      "fn": 21,
+      "precision": 0.4425287356321839,
+      "recall": 0.9625,
+      "f1": 0.6062992125984252
+    },
+    {
+      "threshold": 3.5,
+      "tp": 525,
+      "fp": 382,
+      "fn": 35,
+      "precision": 0.5788313120176406,
+      "recall": 0.9375,
+      "f1": 0.7157464212678936
+    },
+    {
+      "threshold": 4.0,
+      "tp": 517,
+      "fp": 225,
+      "fn": 43,
+      "precision": 0.6967654986522911,
+      "recall": 0.9232142857142858,
+      "f1": 0.794162826420891
+    },
+    {
+      "threshold": 4.5,
+      "tp": 494,
+      "fp": 158,
+      "fn": 66,
+      "precision": 0.7576687116564417,
+      "recall": 0.8821428571428571,
+      "f1": 0.8151815181518152
+    },
+    {
+      "threshold": 5.0,
+      "tp": 464,
+      "fp": 122,
+      "fn": 96,
+      "precision": 0.7918088737201365,
+      "recall": 0.8285714285714286,
+      "f1": 0.8097731239092496
+    }
+  ],
+  "meta": [
+    {
+      "seeds": 20,
+      "z_threshold": 3.5,
+      "contamination": 0.03,
+      "ticker_days": 16160,
+      "price_events": 560,
+      "news_only_events": 160
+    }
+  ]
+}

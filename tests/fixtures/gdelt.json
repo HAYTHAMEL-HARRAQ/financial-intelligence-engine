@@ -1,0 +1,5 @@
+{"articles": [
+ {"url": "https://wire.example.net/acme-upgrade", "title": "Analysts upgrade Acme to outperform", "seendate": "20261208T091500Z", "domain": "wire.example.net", "language": "English"},
+ {"url": "https://wire.example.net/bad", "title": "Missing date", "seendate": "", "domain": "wire.example.net"},
+ {"url": "https://wire.example.net/bad2", "title": "Bad date", "seendate": "yesterday", "domain": "wire.example.net"}
+]}
