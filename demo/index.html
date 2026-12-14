@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Financial Intelligence Engine demo</title>
+<meta name="claude:search" content="Interactive demo of a financial intelligence engine on a simulated market of fictional companies. Pick a stock, tap a flagged day on the price chart and read why it was flagged and which headlines line up with it. Dark chart band with orange accents, detector benchmark bars and a pipeline overview, like a market analytics dashboard.">
+<meta name="description" content="Financial news and market data, sentiment, anomaly detection and explained insights. Demo on a simulated market.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141517'/%3E%3Cpath d='M3 18h7l2-6 3 12 3-16 2 10h9' fill='none' stroke='%23ff4f00' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f7f7f8,#1d1f21);--ink:light-dark(#0d0e10,#eceef0);--mute:light-dark(#4b5058,#a3a8b0);
+--line:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--acc-ink:light-dark(#c23a00,#ff7a3d);--dark:#141517;
+--high:#ff4f00;--med:#f2b134;--low:#8b9098;--pos:#3ccf7d;--neg:#ff5a4f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,56px);letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.015em;margin-bottom:22px}
+h3{font-size:20px;line-height:1.2}
+p{margin:0 0 12px;max-width:68ch;text-wrap:pretty}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.mute{color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:14px;padding:10px max(5vw,16px);max-width:1340px;margin:auto}
+.brand{font-weight:700;display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand svg{width:28px;height:28px;flex:none}
+nav .links{margin-inline-start:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav .links a{text-decoration:none;color:var(--mute);padding:10px;border-radius:8px;font-size:15px}
+nav .links a:hover{color:var(--ink);background:var(--panel)}
+
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px 56px;align-items:end}
+.pitch{font-size:clamp(17px,1.9vw,21px);color:var(--mute);margin-top:16px;max-width:44ch}
+.pitch b{color:var(--ink);font-weight:600}
+.note{border-inline-start:3px solid var(--acc);padding:2px 0 2px 14px;margin-top:18px;font-size:15px;color:var(--mute)}
+.note b{color:var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fig{background:var(--panel);padding:16px 18px}
+.fig b{display:block;font-size:clamp(26px,3.4vw,36px);font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.fig span{font-size:14px;color:var(--mute)}
+.fig.acc b{color:var(--acc-ink)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+
+.board{background:var(--dark);color:#e9eaec;border-block:1px solid #000}
+.board .small{color:#a3a8b0}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+.tabs{display:flex;gap:4px;background:#1d1f21;border:1px solid #33363b;border-radius:12px;padding:4px;flex-wrap:wrap}
+.tabs button{border:0;background:none;color:#a3a8b0;min-height:42px;min-width:64px;padding:0 14px;border-radius:9px;font-weight:600;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#eceef0;color:#0d0e10}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:#c5c9cf}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:baseline}
+.d-high{background:var(--high)}.d-medium{background:var(--med)}.d-low{background:var(--low)}
+.stage{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.chart{position:relative}
+#chart{display:block;width:100%;height:clamp(360px,52vh,470px);touch-action:manipulation}
+#chart text{font:500 12.5px Geist,system-ui,sans-serif;fill:#a3a8b0}
+#chart .panel-lbl{fill:#c5c9cf}
+#chart .mk{cursor:pointer}
+#chart .mk.sel circle.ring{stroke:#fff;stroke-width:2.5}
+.detail{background:#1d1f21;border:1px solid #33363b;border-radius:14px;padding:18px}
+.detail h3{margin:6px 0 10px}
+.detail p{color:#d5d8dc;font-size:15.5px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:13.5px;color:#a3a8b0}
+.tag{border:1px solid #3a3d42;border-radius:999px;padding:2px 9px;font-size:13px;color:#c5c9cf}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.kv div{background:#141517;border-radius:10px;padding:8px 10px}
+.kv b{display:block;font-size:18px;font-weight:600;color:#eceef0}
+.kv span{font-size:13px;color:#a3a8b0}
+.news{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.news li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:14.5px;color:#e1e3e6}
+.news small{display:block;color:#8b9098;font-size:13px}
+.tone{font-weight:600;font-size:13px;border-radius:7px;padding:2px 7px;min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.tone.p{background:#123524;color:var(--pos)}.tone.n{background:#3a1715;color:var(--neg)}.tone.z{background:#26292d;color:#c5c9cf}
+
+.listhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.listhead h2{margin:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:var(--mute);min-height:40px;padding:0 14px;border-radius:999px;font-weight:600;font-size:14.5px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rows{display:grid;gap:6px}
+.rows button{display:grid;grid-template-columns:110px 18px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px}
+.rows button:hover{border-color:var(--ink)}
+.rows button[aria-current=true]{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.rows .k{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.rows button{grid-template-columns:18px minmax(0,1fr)}.rows .d{grid-column:1/-1;font-size:13px;color:var(--mute)}.rows .k{display:none}}
+
+.bench{display:grid;gap:14px}
+.brow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:6px 18px;align-items:center}
+.brow .nm{font-weight:600;font-size:15px}
+.brow .nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.track{display:grid;gap:4px}
+.line{display:grid;grid-template-columns:5.6em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13.5px;color:var(--mute)}
+.fill{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.fill i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.brow.best .fill i{background:var(--acc)}
+.line b{color:var(--ink);font-variant-numeric:tabular-nums;text-align:end}
+@media(max-width:640px){.brow{grid-template-columns:minmax(0,1fr)}}
+
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:s}
+.steps li{list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.steps b{display:block;margin-bottom:4px}
+.steps span{font-size:14.5px;color:var(--mute)}
+.steps{padding:0;margin:0}
+@media(max-width:1000px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}}
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+#err{display:none;background:var(--panel);border:1px solid var(--acc);padding:14px;border-radius:12px;margin-top:12px}
+</style>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#141517"/><path d="M3 18h7l2-6 3 12 3-16 2 10h9" fill="none" stroke="#ff4f00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Financial Intelligence Engine</a>
+  <div class="links"><a href="#explore">Demo</a><a href="#bench">Accuracy</a><a href="#how">How it works</a><a href="https://haythamel-harraq.github.io/">Haitam El-Harraq</a></div>
+</nav></header>
+
+<main id="top">
+<section class="band hero"><div class="wrap">
+  <div>
+    <h1 id="headline">An engine that flags unusual market days and finds the news behind them</h1>
+    <p class="pitch">It collects <b>financial news and daily prices</b> from free sources, scores the tone of every headline, detects <b>anomalies in price, volume and news flow</b>, and explains each one with the stories around it.</p>
+    <p class="note"><b>Simulated data.</b> This demo runs on a market of four fictional companies with invented headlines, so the true events are known. Analysis only, not investment advice.</p>
+  </div>
+  <div class="figs" id="figs" aria-live="polite"></div>
+</div></section>
+
+<section class="band board" id="explore"><div class="wrap">
+  <div class="bar">
+    <div class="tabs" id="tabs" role="group" aria-label="Choose a stock"></div>
+    <div class="legend"><span><i class="dot d-high"></i>High</span><span><i class="dot d-medium"></i>Medium</span><span><i class="dot d-low"></i>Low severity</span></div>
+  </div>
+  <div class="stage">
+    <div class="chart">
+      <svg id="chart" role="img" aria-label="Price, volume and news tone with flagged days"></svg>
+      <p class="small">Tap a dot on the price line, or a day in the list below, to see why it was flagged.</p>
+    </div>
+    <article class="detail" id="detail" aria-live="polite"></article>
+  </div>
+  <div id="err">The demo data could not be loaded.</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="listhead"><h2 id="listTitle">Flagged days</h2>
+    <div class="seg" role="group" aria-label="Severity filter">
+      <button id="fTop" aria-pressed="true">High and medium</button><button id="fAll" aria-pressed="false">All</button>
+    </div>
+  </div>
+  <div class="rows" id="rows"></div>
+</div></section>
+
+<section class="band" id="bench" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <h2 id="benchTitle">Requiring two detectors to agree keeps most real events and drops most false alarms</h2>
+  <p class="mute" id="benchNote"></p>
+  <div class="bench" id="benchRows"></div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>Collect</b><span>Daily prices with yfinance; headlines from Yahoo Finance RSS, Google News RSS and the GDELT news index. Stored in SQLite.</span></li>
+    <li><b>Score tone</b><span>FinBERT when available, otherwise VADER tuned with about 100 finance terms ("beats", "plunge", "downgrade").</span></li>
+    <li><b>Measure</b><span>Robust z-scores against the last 40 sessions, a rolling beta to remove the market move, and daily news counts and tone.</span></li>
+    <li><b>Detect</b><span>A z-score rule, an Isolation Forest per stock and a news-burst detector. Severity rises when they agree.</span></li>
+    <li><b>Explain</b><span>Links news published since the previous close, separates market-wide from company-specific moves, and writes the summary.</span></li>
+  </ol>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <p class="small">Simulated market, fictional companies and invented headlines. Automated analysis for information and research, not investment advice.</p>
+  <p class="small">Built by <a href="https://haythamel-harraq.github.io/">Haitam El-Harraq</a> · Python, pandas, scikit-learn, Streamlit</p>
+</div></footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sevColor = {high:'#ff4f00', medium:'#f2b134', low:'#8b9098'};
+const rank = {high:0, medium:1, low:2};
+const pct = x => x == null ? 'n/a' : ((Math.exp(x) - 1) * 100).toFixed(1).replace(/^(?!-)/, '+') + '%';
+const num = (x, d = 1) => x == null ? 'n/a' : (x > 0 ? '+' : '') + x.toFixed(d);
+const fmtDate = s => new Date(s + 'T12:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+let D, ticker, selected, showAll = false;
+
+function figures() {
+  const ins = D.insights, high = ins.filter(i => i.severity === 'high');
+  const confirmed = high.filter(i => i.tags.includes('news-confirmed')).length;
+  const both = D.benchmark.price.find(p => p.method.includes('AND'));
+  $('#headline').textContent = `${confirmed} of the ${high.length} strongest moves line up with the news`;
+  const f = [
+    [D.stats.stock_days.toLocaleString('en'), 'stock-days scanned'],
+    [D.stats.headlines.toLocaleString('en'), 'headlines scored for tone'],
+    [`${ins.length}`, `days flagged, ${high.length} high severity`],
+    [`${Math.round(both.precision * 100)}% / ${Math.round(both.recall * 100)}%`, 'precision / recall when both detectors agree', 'acc'],
+  ];
+  $('#figs').innerHTML = f.map(([b, s, c]) => `<div class="fig ${c || ''}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+}
+
+function tabs() {
+  $('#tabs').innerHTML = Object.keys(D.series).map(t =>
+    `<button data-t="${esc(t)}" aria-pressed="${t === ticker}">${esc(t)}</button>`).join('');
+}
+
+function items() {
+  return D.insights.filter(i => i.ticker === ticker && (showAll || i.severity !== 'low'))
+    .sort((a, b) => a.date < b.date ? 1 : -1);
+}
+
+function draw() {
+  const svg = $('#chart'), W = svg.clientWidth, H = svg.clientHeight;
+  if (!W) return;
+  const S = D.series[ticker], n = D.dates.length, L = 46, R = 10;
+  const pan = [[8, H * .56], [H * .60, H * .73], [H * .77, H - 22]];
+  const x = i => L + (W - L - R) * i / (n - 1);
+  const scale = (arr, [top, bot], pad = .06) => {
+    const v = arr.filter(a => a != null), lo = Math.min(...v), hi = Math.max(...v), span = (hi - lo) || 1;
+    return y => bot - (bot - top) * ((y - lo + span * pad) / (span * (1 + 2 * pad)));
+  };
+  const yP = scale(S.close, pan[0]);
+  const vMax = Math.max(...S.volume), yV = v => pan[1][1] - (pan[1][1] - pan[1][0]) * v / vMax;
+  const tMax = Math.max(1, ...S.tone.map(Math.abs)), mid = (pan[2][0] + pan[2][1]) / 2, half = (pan[2][1] - pan[2][0]) / 2;
+  const bw = Math.max(1, (W - L - R) / n - .6);
+  let out = '';
+  // price grid
+  const v = S.close, lo = Math.min(...v), hi = Math.max(...v);
+  for (let k = 0; k <= 3; k++) {
+    const val = lo + (hi - lo) * k / 3, y = yP(val);
+    out += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#26292d"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${val.toFixed(0)}</text>`;
+  }
+  // month ticks
+  let last = '';
+  D.dates.forEach((d, i) => {
+    const m = d.slice(0, 7);
+    if (m !== last && d.slice(8) <= '07') {
+      last = m;
+      if (i > 2 && W > 420 || i > 2 && +d.slice(5, 7) % 2) out += `<text x="${x(i)}" y="${H - 4}" text-anchor="middle">${new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', {month: 'short', timeZone: 'UTC'})}</text>`;
+    }
+  });
+  out += `<text class="panel-lbl" x="${L}" y="${pan[1][0] - 4}">Volume</text><text class="panel-lbl" x="${L}" y="${pan[2][0] - 4}">News tone</text>`;
+  S.volume.forEach((vv, i) => out += `<rect x="${x(i) - bw / 2}" y="${yV(vv)}" width="${bw}" height="${pan[1][1] - yV(vv)}" fill="#59607a"/>`);
+  out += `<line x1="${L}" x2="${W - R}" y1="${mid}" y2="${mid}" stroke="#33363b"/>`;
+  S.tone.forEach((t, i) => { if (!t) return; const h = half * Math.abs(t) / tMax;
+    out += `<rect x="${x(i) - bw / 2}" y="${t > 0 ? mid - h : mid}" width="${bw}" height="${h}" fill="${t > 0 ? '#3ccf7d' : '#ff5a4f'}"/>`; });
+  out += `<path d="${S.close.map((c, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + yP(c).toFixed(1)).join('')}" fill="none" stroke="#ff4f00" stroke-width="2" stroke-linejoin="round"/>`;
+  const idx = Object.fromEntries(D.dates.map((d, i) => [d, i]));
+  const all = D.insights.filter(i => i.ticker === ticker && (showAll || i.severity !== 'low'))
+    .sort((a, b) => rank[b.severity] - rank[a.severity]);
+  all.forEach(it => {
+    const i = idx[it.date]; if (i == null) return;
+    const news = it.metrics.kind === 'news', cy = news ? mid : yP(S.close[i]);
+    const sel = selected && selected.date === it.date && selected.ticker === it.ticker;
+    out += `<g class="mk${sel ? ' sel' : ''}" data-d="${it.date}" tabindex="-1"><circle cx="${x(i)}" cy="${cy}" r="14" fill="transparent"/><circle class="ring" cx="${x(i)}" cy="${cy}" r="${news ? 4.5 : 6}" fill="${sevColor[it.severity]}" stroke="#141517" stroke-width="1.5"/></g>`;
+  });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = out;
+}
+
+function detail() {
+  const it = selected, el = $('#detail');
+  if (!it) { el.innerHTML = '<p>No flagged days for this stock with the current filter.</p>'; return; }
+  const m = it.metrics, news = m.kind === 'news';
+  const kv = news
+    ? [[`${m.n_articles ?? 'n/a'}`, 'stories that day'], [num(m.news_tone, 2), 'tone of linked news'], [pct(m.ret), 'price change'], [(m.detectors || []).join(' + '), 'detectors']]
+    : [[pct(m.ret), 'price change'], [pct(m.excess_ret), 'after removing the market'], [m.vol_ratio == null ? 'n/a' : m.vol_ratio.toFixed(1) + 'x', 'usual volume'], [num(m.ret_z), 'robust z-score']];
+  const toneCls = t => t >= .15 ? 'p' : t <= -.15 ? 'n' : 'z';
+  el.innerHTML = `<div class="meta"><span><i class="dot d-${it.severity}"></i>${esc(it.severity)} severity</span><span>${esc(D.series[it.ticker].name)}</span><span>${esc(fmtDate(it.date))}</span></div>
+    <h3>${esc(it.title)}</h3><p>${esc(it.summary)}</p>
+    <div class="kv">${kv.map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}</div>
+    <div class="meta" style="margin-bottom:12px">${it.tags.map(t => `<span class="tag">${esc(t.replace('-', ' '))}</span>`).join('')}</div>
+    ${it.news.length ? `<ul class="news">${it.news.map(a => `<li><span class="tone ${toneCls(a.tone)}">${num(a.tone, 2)}</span><span>${esc(a.title)}<small>${esc(a.published)}</small></span></li>`).join('')}</ul>`
+      : '<p class="small">No headlines in the days around this move.</p>'}`;
+}
+
+function rows() {
+  const list = items();
+  $('#listTitle').textContent = `Flagged days for ${D.series[ticker].name}`;
+  $('#rows').innerHTML = list.map(it => `<button data-d="${it.date}" aria-current="${selected && selected.date === it.date}">
+      <span class="d">${esc(fmtDate(it.date))}</span><i class="dot d-${it.severity}" aria-label="${esc(it.severity)} severity"></i>
+      <span>${esc(it.title)}</span><span class="k">${esc(it.metrics.kind)}</span></button>`).join('') || '<p class="mute">Nothing flagged with this filter.</p>';
+}
+
+function select(date, scroll) {
+  selected = D.insights.find(i => i.ticker === ticker && i.date === date) || null;
+  draw(); detail(); rows();
+  if (scroll && innerWidth < 900) $('#detail').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+}
+
+function pickTicker(t) {
+  ticker = t; tabs();
+  const list = items().sort((a, b) => rank[a.severity] - rank[b.severity] || (a.date < b.date ? 1 : -1));
+  selected = list[0] || null;
+  draw(); detail(); rows();
+}
+
+function bench() {
+  const b = D.benchmark, m = b.meta;
+  $('#benchNote').textContent = `Measured on ${m.seeds} simulated markets with planted events: ${m.ticker_days.toLocaleString('en')} stock-days, ${m.price_events} price events and ${m.news_only_events} rumour days. Precision is the share of flags that were real events; recall is the share of events that were flagged.`;
+  const label = {
+    'naive 3-sigma on raw returns': ['Naive 3-sigma', 'uses the whole year, so it sees the future'],
+    'robust z-score': ['Robust z-score', 'catches almost everything'],
+    'isolation forest': ['Isolation Forest', 'multi-feature, unsupervised'],
+    'z-score AND forest': ['Both must agree', 'drives high and medium severity'],
+  };
+  const list = b.price.filter(p => label[p.method]).concat([{...b.news, method: 'news'}]);
+  label.news = ['News detector', 'on days with news but no price move'];
+  $('#benchRows').innerHTML = list.map(p => `<div class="brow ${p.method.includes('AND') ? 'best' : ''}">
+    <div class="nm">${esc(label[p.method][0])}<small>${esc(label[p.method][1])}</small></div>
+    <div class="track">${[['precision', p.precision], ['recall', p.recall]].map(([k, v]) =>
+      `<div class="line"><span>${k}</span><div class="fill"><i style="width:${(v * 100).toFixed(1)}%"></i></div><b>${Math.round(v * 100)}%</b></div>`).join('')}</div></div>`).join('');
+}
+
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickTicker(b.dataset.t); });
+$('#chart').addEventListener('click', e => { const g = e.target.closest('.mk'); if (g) select(g.dataset.d, true); });
+$('#rows').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(b.dataset.d, true); });
+const setFilter = all => { showAll = all; $('#fAll').setAttribute('aria-pressed', all); $('#fTop').setAttribute('aria-pressed', !all);
+  if (selected && !all && selected.severity === 'low') pickTicker(ticker); else { draw(); rows(); } };
+$('#fTop').addEventListener('click', () => setFilter(false));
+$('#fAll').addEventListener('click', () => setFilter(true));
+const ro = new ResizeObserver(() => D && draw());
+ro.observe($('#chart'));
+
+fetch('data.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  D = d; figures(); bench(); pickTicker(Object.keys(D.series)[0]);
+}).catch(() => { $('#err').style.display = 'block'; });
+}
+</script>
+</body>
+</html>
